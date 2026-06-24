@@ -1,5 +1,7 @@
 # ADR-0001 — Rust engine; CLIs are discovered + probed from an extensible registry, never hardcoded
 
+> **Status: Implemented (2026-06-24)** — registry + two-stage probe shipped; real CLIs claude/agy/pi.
+
 **Status:** Accepted (design). **Date:** 2026-06-23.
 
 ## Context

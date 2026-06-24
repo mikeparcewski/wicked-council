@@ -1,5 +1,7 @@
 # ADR-0002 — The council runs detached; the agent queues and polls, never stays resident
 
+> **Status: Implemented (2026-06-24)** — non-blocking queue + detached worker thread + poll (proven non-blocking).
+
 **Status:** Accepted (design). **Date:** 2026-06-23.
 
 ## Context

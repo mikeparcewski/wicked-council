@@ -1,5 +1,7 @@
 # ADR-0003 — CLI rankings live in wicked-memory, not a bespoke score table
 
+> **Status: Partially implemented (2026-06-24)** — rankings as estate nodes via the RankStore seam; full wicked-memory salience/decay is future.
+
 **Status:** Accepted (design). **Date:** 2026-06-23.
 
 ## Context

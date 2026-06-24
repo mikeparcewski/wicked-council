@@ -3,6 +3,10 @@ name = "wicked-council"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
+readme = "README.md"
+repository = "https://github.com/mikeparcewski/wicked-council"
+keywords = ["wicked", "agents", "ai", "llm", "cli"]
+categories = ["development-tools", "command-line-utilities"]
 description = "Registry-driven multi-CLI council on the shared wicked-estate store — discover/probe real CLIs, non-blocking queue/poll, risk-convergence synthesis, memory-ranked CLIs."
 
 [dependencies]
