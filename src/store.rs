@@ -52,30 +52,38 @@ impl EstateHandle {
 
     /// A hermetic in-memory estate store (tests).
     pub fn in_memory() -> anyhow::Result<Self> {
-        Ok(EstateHandle::new(
-            SqliteStore::in_memory().map_err(|e| anyhow::anyhow!("open in-memory estate: {e}"))?,
-        ))
+        Ok(EstateHandle::new(SqliteStore::in_memory().map_err(
+            |e| anyhow::anyhow!("open in-memory estate: {e}"),
+        )?))
     }
 
     /// Upsert nodes through the batch write path.
     pub fn upsert_nodes(&self, nodes: &[Node]) -> anyhow::Result<()> {
         let mut store = self.inner.lock().expect("estate mutex poisoned");
-        store.begin_batch().map_err(|e| anyhow::anyhow!("begin: {e}"))?;
+        store
+            .begin_batch()
+            .map_err(|e| anyhow::anyhow!("begin: {e}"))?;
         store
             .upsert_nodes(nodes)
             .map_err(|e| anyhow::anyhow!("upsert_nodes: {e}"))?;
-        store.commit_batch().map_err(|e| anyhow::anyhow!("commit: {e}"))?;
+        store
+            .commit_batch()
+            .map_err(|e| anyhow::anyhow!("commit: {e}"))?;
         Ok(())
     }
 
     /// Upsert edges through the batch write path.
     pub fn upsert_edges(&self, edges: &[Edge]) -> anyhow::Result<()> {
         let mut store = self.inner.lock().expect("estate mutex poisoned");
-        store.begin_batch().map_err(|e| anyhow::anyhow!("begin: {e}"))?;
+        store
+            .begin_batch()
+            .map_err(|e| anyhow::anyhow!("begin: {e}"))?;
         store
             .upsert_edges(edges)
             .map_err(|e| anyhow::anyhow!("upsert_edges: {e}"))?;
-        store.commit_batch().map_err(|e| anyhow::anyhow!("commit: {e}"))?;
+        store
+            .commit_batch()
+            .map_err(|e| anyhow::anyhow!("commit: {e}"))?;
         Ok(())
     }
 
@@ -83,13 +91,17 @@ impl EstateHandle {
     pub fn get(&self, kind: &str, id: &str) -> anyhow::Result<Option<Node>> {
         let store = self.inner.lock().expect("estate mutex poisoned");
         let sym = synthetic_symbol(kind, id);
-        store.get_node(&sym).map_err(|e| anyhow::anyhow!("get_node: {e}"))
+        store
+            .get_node(&sym)
+            .map_err(|e| anyhow::anyhow!("get_node: {e}"))
     }
 
     /// All nodes of a given `Other(kind)` (local-first scan — fine for the council's scale).
     pub fn nodes_of_kind(&self, kind: &str) -> anyhow::Result<Vec<Node>> {
         let store = self.inner.lock().expect("estate mutex poisoned");
-        let all = store.all_nodes().map_err(|e| anyhow::anyhow!("all_nodes: {e}"))?;
+        let all = store
+            .all_nodes()
+            .map_err(|e| anyhow::anyhow!("all_nodes: {e}"))?;
         Ok(all
             .into_iter()
             .filter(|n| matches!(&n.kind, NodeKind::Other(k) if k == kind))
@@ -113,7 +125,10 @@ fn make_node(kind: &str, id: &str, name: impl Into<String>) -> Node {
 }
 
 fn str_meta(node: &Node, key: &str) -> Option<String> {
-    node.metadata.get(key).and_then(|v| v.as_str()).map(str::to_string)
+    node.metadata
+        .get(key)
+        .and_then(|v| v.as_str())
+        .map(str::to_string)
 }
 
 fn json_meta<T: serde::de::DeserializeOwned>(node: &Node, key: &str) -> Option<T> {
@@ -132,9 +147,18 @@ pub fn task_to_node(rec: &TaskRecord) -> Node {
     let mut node = make_node(COUNCIL_TASK, &task.id, task.topic.clone());
     let m = &mut node.metadata;
     m.insert("id".into(), serde_json::Value::String(task.id.clone()));
-    m.insert("topic".into(), serde_json::Value::String(task.topic.clone()));
-    m.insert("session_id".into(), serde_json::Value::String(task.session_id.clone()));
-    m.insert("state".into(), serde_json::Value::String(rec.state.as_str().to_string()));
+    m.insert(
+        "topic".into(),
+        serde_json::Value::String(task.topic.clone()),
+    );
+    m.insert(
+        "session_id".into(),
+        serde_json::Value::String(task.session_id.clone()),
+    );
+    m.insert(
+        "state".into(),
+        serde_json::Value::String(rec.state.as_str().to_string()),
+    );
     m.insert("options".into(), serde_json::json!(task.options));
     m.insert("criteria".into(), serde_json::json!(task.criteria));
     m.insert("convened".into(), serde_json::json!(rec.convened));
@@ -184,9 +208,15 @@ pub fn task_from_node(node: &Node) -> anyhow::Result<TaskRecord> {
 pub fn verdict_to_node(verdict: &Verdict) -> Node {
     let mut node = make_node(COUNCIL_VERDICT, &verdict.task_id, verdict.kind.clone());
     let m = &mut node.metadata;
-    m.insert("task_id".into(), serde_json::Value::String(verdict.task_id.clone()));
+    m.insert(
+        "task_id".into(),
+        serde_json::Value::String(verdict.task_id.clone()),
+    );
     // Store the whole verdict struct so from_node is a lossless decode.
-    m.insert("verdict".into(), serde_json::to_value(verdict).unwrap_or(serde_json::Value::Null));
+    m.insert(
+        "verdict".into(),
+        serde_json::to_value(verdict).unwrap_or(serde_json::Value::Null),
+    );
     node
 }
 
@@ -238,11 +268,17 @@ fn ranking_to_node(cli: &str, work_kind: &str, tally: &Tally) -> Node {
     let mut node = make_node(CLI_RANKING, &id, format!("{cli}/{work_kind}"));
     let m = &mut node.metadata;
     m.insert("cli".into(), serde_json::Value::String(cli.to_string()));
-    m.insert("work_kind".into(), serde_json::Value::String(work_kind.to_string()));
+    m.insert(
+        "work_kind".into(),
+        serde_json::Value::String(work_kind.to_string()),
+    );
     m.insert("n".into(), serde_json::json!(tally.n));
     m.insert("successes".into(), serde_json::json!(tally.successes));
     m.insert("agreements".into(), serde_json::json!(tally.agreements));
-    m.insert("latency_ms_sum".into(), serde_json::json!(tally.latency_ms_sum));
+    m.insert(
+        "latency_ms_sum".into(),
+        serde_json::json!(tally.latency_ms_sum),
+    );
     node
 }
 
@@ -500,7 +536,10 @@ mod tests {
         let back = task_from_node(&node).expect("round-trip");
         assert_eq!(back.task.id, "t1");
         assert_eq!(back.task.topic, "auth strategy");
-        assert_eq!(back.task.options, vec!["JWT".to_string(), "sessions".to_string()]);
+        assert_eq!(
+            back.task.options,
+            vec!["JWT".to_string(), "sessions".to_string()]
+        );
         assert_eq!(back.state, TaskState::Running);
         assert_eq!(back.convened, vec!["claude".to_string(), "agy".to_string()]);
         assert_eq!(back.votes.len(), 1);
@@ -564,7 +603,9 @@ mod tests {
             .expect("durable record present");
         assert_eq!(durable.state, TaskState::Voted);
         assert_eq!(durable.votes.len(), 2);
-        let v = durable.verdict.expect("verdict reattached from its own node");
+        let v = durable
+            .verdict
+            .expect("verdict reattached from its own node");
         assert!(v.consensus);
         assert_eq!(v.winning_recommendation.as_deref(), Some("JWT"));
 

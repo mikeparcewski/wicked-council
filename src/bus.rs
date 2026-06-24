@@ -59,9 +59,18 @@ mod tests {
 
     #[test]
     fn subdomains_cover_the_three_events() {
-        assert_eq!(subdomain_for(wicked_apps_core::EV_COUNCIL_REQUESTED), "council.request");
-        assert_eq!(subdomain_for(wicked_apps_core::EV_COUNCIL_VOTED), "council.verdict");
-        assert_eq!(subdomain_for(wicked_apps_core::EV_CLI_RANKED), "council.ranking");
+        assert_eq!(
+            subdomain_for(wicked_apps_core::EV_COUNCIL_REQUESTED),
+            "council.request"
+        );
+        assert_eq!(
+            subdomain_for(wicked_apps_core::EV_COUNCIL_VOTED),
+            "council.verdict"
+        );
+        assert_eq!(
+            subdomain_for(wicked_apps_core::EV_CLI_RANKED),
+            "council.ranking"
+        );
     }
 
     #[test]

@@ -296,8 +296,14 @@ mod tests {
 
     #[test]
     fn classify_flags_auth_and_quota() {
-        assert_eq!(classify(false, "error: not logged in"), Some(UnusableReason::Auth));
-        assert_eq!(classify(false, "http 429 rate limit"), Some(UnusableReason::Quota));
+        assert_eq!(
+            classify(false, "error: not logged in"),
+            Some(UnusableReason::Auth)
+        );
+        assert_eq!(
+            classify(false, "http 429 rate limit"),
+            Some(UnusableReason::Quota)
+        );
         assert_eq!(classify(true, "v1.2.3"), None);
         assert_eq!(classify(false, "boom"), Some(UnusableReason::Error));
     }

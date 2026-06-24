@@ -39,12 +39,12 @@ pub mod worker;
 // Re-export the seam-bearing surface at the crate root for ergonomic callers.
 pub use bus::EmitSink;
 pub use store::{EstateHandle, EstateRankStore, Ledger, TaskRecord};
-pub use worker::{PollStatus, Worker};
 pub use types::{
     AgenticCli, Category, Confidence, CouncilTask, Dispatcher, EventSink, InputMode, NoopEventSink,
     ProbeOutcome, Prober, RankSignal, RankStore, Ranking, TaskState, UnusableReason, Verdict, Vote,
     COUNCIL_EVENTS,
 };
+pub use worker::{PollStatus, Worker};
 
 /// Crate identity smoke.
 pub fn health() -> &'static str {
@@ -81,7 +81,10 @@ mod tests {
 
     #[test]
     fn work_kind_buckets_by_first_criterion() {
-        assert_eq!(work_kind_for(&["Code-Review".into(), "x".into()]), "code-review");
+        assert_eq!(
+            work_kind_for(&["Code-Review".into(), "x".into()]),
+            "code-review"
+        );
         assert_eq!(work_kind_for(&[]), "general");
         assert_eq!(work_kind_for(&["  ".into(), "Arch".into()]), "arch");
     }
@@ -97,6 +100,8 @@ mod tests {
             ]
         );
         // All three are grammar-valid bus event types.
-        assert!(COUNCIL_EVENTS.iter().all(|e| wicked_apps_core::validate_event_type(e)));
+        assert!(COUNCIL_EVENTS
+            .iter()
+            .all(|e| wicked_apps_core::validate_event_type(e)));
     }
 }

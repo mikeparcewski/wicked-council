@@ -151,7 +151,10 @@ mod tests {
         assert_eq!(v.winning_recommendation.as_deref(), Some("Option A"));
         assert_eq!(v.agreement_ratio, 1.0);
         // Shared risk surfaces, cited by both.
-        assert_eq!(v.risk_convergence.first(), Some(&("latency".to_string(), 2)));
+        assert_eq!(
+            v.risk_convergence.first(),
+            Some(&("latency".to_string(), 2))
+        );
     }
 
     #[test]
@@ -177,7 +180,10 @@ mod tests {
         assert!(v.consensus, "2 of 3 is a strict majority");
         assert_eq!(v.winning_recommendation.as_deref(), Some("A"));
         // 2 cite latency, 1 cites cost → latency converges higher.
-        assert_eq!(v.risk_convergence.first(), Some(&("latency".to_string(), 2)));
+        assert_eq!(
+            v.risk_convergence.first(),
+            Some(&("latency".to_string(), 2))
+        );
         assert_eq!(v.dissent, vec!["B".to_string()]);
     }
 

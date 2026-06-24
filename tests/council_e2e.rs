@@ -206,7 +206,10 @@ fn e2e_queue_is_non_blocking_then_poll_to_verdict_persisted() {
         .unwrap()
         .expect("COUNCIL_VERDICT node persisted in the estate store");
     let verdict_back = verdict_from_node(&verdict_node).expect("verdict decodes from its node");
-    assert_eq!(verdict_back, verdict, "verdict round-trips through the estate node");
+    assert_eq!(
+        verdict_back, verdict,
+        "verdict round-trips through the estate node"
+    );
 
     // The full record reattaches from estate alone (task node + its verdict node).
     let durable = ledger
@@ -214,7 +217,10 @@ fn e2e_queue_is_non_blocking_then_poll_to_verdict_persisted() {
         .unwrap()
         .expect("durable record present in estate");
     assert_eq!(durable.state, TaskState::Voted);
-    assert!(durable.verdict.is_some(), "verdict reattached from its own node");
+    assert!(
+        durable.verdict.is_some(),
+        "verdict reattached from its own node"
+    );
 
     // --- Ranking persisted as CLI_RANKING nodes; both seats recorded with provenance. ---
     let ranking_nodes = estate
@@ -224,7 +230,9 @@ fn e2e_queue_is_non_blocking_then_poll_to_verdict_persisted() {
     let rankings = rank_store.best_for("architecture", 5);
     assert_eq!(rankings.len(), 2, "both seats ranked under the work-kind");
     assert!(
-        rankings.iter().all(|r| r.provenance.contains("agreement_with_consensus")),
+        rankings
+            .iter()
+            .all(|r| r.provenance.contains("agreement_with_consensus")),
         "rankings carry provenance, never a bare number"
     );
 
@@ -390,7 +398,11 @@ fn probe_detects_sh_as_usable() {
     };
 
     let outcome = RealProber::default().probe(&sh);
-    assert!(outcome.usable, "sh must probe usable (reason: {:?})", outcome.reason);
+    assert!(
+        outcome.usable,
+        "sh must probe usable (reason: {:?})",
+        outcome.reason
+    );
     assert!(outcome.resolved_path.is_some(), "sh resolved on PATH");
 }
 
