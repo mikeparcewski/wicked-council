@@ -194,15 +194,15 @@ fn e2e_queue_is_non_blocking_then_poll_to_verdict_persisted() {
 
     // --- PERSISTENCE: task + verdict are retrievable as estate Nodes from the store. ---
     let task_node = estate
-        .get(apps_core::COUNCIL_TASK, &task_id)
+        .get(wicked_apps_core::COUNCIL_TASK, &task_id)
         .unwrap()
         .expect("COUNCIL_TASK node persisted in the estate store");
     assert!(matches!(
         &task_node.kind,
-        apps_core::NodeKind::Other(k) if k == apps_core::COUNCIL_TASK
+        wicked_apps_core::NodeKind::Other(k) if k == wicked_apps_core::COUNCIL_TASK
     ));
     let verdict_node = estate
-        .get(apps_core::COUNCIL_VERDICT, &task_id)
+        .get(wicked_apps_core::COUNCIL_VERDICT, &task_id)
         .unwrap()
         .expect("COUNCIL_VERDICT node persisted in the estate store");
     let verdict_back = verdict_from_node(&verdict_node).expect("verdict decodes from its node");
@@ -218,7 +218,7 @@ fn e2e_queue_is_non_blocking_then_poll_to_verdict_persisted() {
 
     // --- Ranking persisted as CLI_RANKING nodes; both seats recorded with provenance. ---
     let ranking_nodes = estate
-        .nodes_of_kind(apps_core::CLI_RANKING)
+        .nodes_of_kind(wicked_apps_core::CLI_RANKING)
         .expect("read CLI_RANKING nodes");
     assert_eq!(ranking_nodes.len(), 2, "one CLI_RANKING node per seat");
     let rankings = rank_store.best_for("architecture", 5);

@@ -79,7 +79,7 @@ impl Worker {
         });
 
         self.events.emit(
-            apps_core::EV_COUNCIL_REQUESTED,
+            wicked_apps_core::EV_COUNCIL_REQUESTED,
             &serde_json::json!({
                 "task_id": task_id,
                 "topic": task.topic,
@@ -229,7 +229,7 @@ fn run_council(
 
     // Emit signals (fire-and-forget; payload is ids + counts + ratio, never raw text).
     events.emit(
-        apps_core::EV_COUNCIL_VOTED,
+        wicked_apps_core::EV_COUNCIL_VOTED,
         &serde_json::json!({
             "task_id": task.id,
             "verdict_kind": verdict.kind,
@@ -239,7 +239,7 @@ fn run_council(
         }),
     );
     events.emit(
-        apps_core::EV_CLI_RANKED,
+        wicked_apps_core::EV_CLI_RANKED,
         &serde_json::json!({
             "task_id": task.id,
             "work_kind": work_kind,

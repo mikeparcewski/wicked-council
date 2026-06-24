@@ -16,20 +16,20 @@ A registry-driven multi-CLI council, shipped as a single Rust crate on the share
 | Synthesis by risk convergence | **own** | `synthesis.rs` (`synthesize`, `build_matrix`) |
 | Per-`(cli × work-kind)` ranking | **own (seam)** | `types::RankStore` → `store::EstateRankStore` |
 | Domain types + seam traits | **own** | `types.rs` |
-| Estate persistence (store/emit) | **reuse** | `apps-core` (`SqliteStore`, `emit_event`) over `wicked-estate` |
-| Event emission | **reuse** | `apps-core` emit seam → `wicked-bus` (`bus.rs`) |
+| Estate persistence (store/emit) | **reuse** | `wicked-apps-core` (`SqliteStore`, `emit_event`) over `wicked-estate` |
+| Event emission | **reuse** | `wicked-apps-core` emit seam → `wicked-bus` (`bus.rs`) |
 
-> The standalone `council-core` types/traits crate from the design era **was folded into `types.rs`** — there is no separate `-core` crate in this repo. The wicked-apps workspace already locks its spine in `apps-core`, so council's types live directly in the `wicked-council` lib (`types.rs` carries types + traits only — no I/O, no subprocess, no SQLite, no bus).
+> The standalone `council-core` types/traits crate from the design era **was folded into `types.rs`** — there is no separate `-core` crate in this repo. The wicked-apps workspace already locks its spine in `wicked-apps-core`, so council's types live directly in the `wicked-council` lib (`types.rs` carries types + traits only — no I/O, no subprocess, no SQLite, no bus).
 
 ## Data model on the estate store
 
-Persistence rides on the shared estate `SqliteStore` (via `apps-core`). `store.rs` **replaced the old local-JSON ledger and JSON rank projection** — three domain objects map onto estate `Node`s with `to_node`/`from_node` round-trips, identity minted by `apps_core::synthetic_symbol(kind, id)`:
+Persistence rides on the shared estate `SqliteStore` (via `wicked-apps-core`). `store.rs` **replaced the old local-JSON ledger and JSON rank projection** — three domain objects map onto estate `Node`s with `to_node`/`from_node` round-trips, identity minted by `wicked_apps_core::synthetic_symbol(kind, id)`:
 
-- **Council task** → `Node(NodeKind::Other("council_task"))` (`apps_core::COUNCIL_TASK`). Metadata carries `{id, topic, options, criteria, state, session_id, convened, votes}`.
+- **Council task** → `Node(NodeKind::Other("council_task"))` (`wicked_apps_core::COUNCIL_TASK`). Metadata carries `{id, topic, options, criteria, state, session_id, convened, votes}`.
 - **Verdict** → `Node(NodeKind::Other("council_verdict"))` (`COUNCIL_VERDICT`), **plus a task → verdict edge** `Edge(kind = Other("decides"))` (`DECIDES`) so the graph links each decision to its task. One verdict per task (its stable id is the `task_id`).
 - **Per-`(cli × work-kind)` ranking** → `Node(NodeKind::Other("cli_ranking"))` (`CLI_RANKING`), one node per pair, holding the accumulated `Tally {n, successes, agreements, latency_ms_sum}`. This is what replaces the old JSON rank projection.
 
-`bus.rs` likewise uses **apps-core's emit seam, not a JSONL file**: `EmitSink` publishes through `apps_core::emit::emit_event` (which shells the canonical `wicked-bus emit` CLI, fire-and-forget, dead-lettering loudly on failure). Payloads are coarse — counts and ids only, never raw vote text.
+`bus.rs` likewise uses **wicked-apps-core's emit seam, not a JSONL file**: `EmitSink` publishes through `wicked_apps_core::emit::emit_event` (which shells the canonical `wicked-bus emit` CLI, fire-and-forget, dead-lettering loudly on failure). Payloads are coarse — counts and ids only, never raw vote text.
 
 ## Modules
 
@@ -70,4 +70,4 @@ cargo test                                  # 26 passed
 cargo clippy --all-targets -- -D warnings   # clean
 ```
 
-Single crate, edition 2021. Depends on `apps-core` and `wicked-estate` (`wicked-estate-core` / `wicked-estate-store`) by path locally; pin published versions at release (as `wicked-memory` pins `wicked-estate-core`). The default-feature build pulls no network and stays deterministic — hermetic tests use `SqliteStore::in_memory` and inject fakes behind the `Prober` / `Dispatcher` / `RankStore` / `EventSink` seams.
+Single crate, edition 2021. Depends on `wicked-apps-core` and `wicked-estate` (`wicked-estate-core` / `wicked-estate-store`) by path locally; pin published versions at release (as `wicked-memory` pins `wicked-estate-core`). The default-feature build pulls no network and stays deterministic — hermetic tests use `SqliteStore::in_memory` and inject fakes behind the `Prober` / `Dispatcher` / `RankStore` / `EventSink` seams.

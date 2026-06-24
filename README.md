@@ -15,7 +15,7 @@ __      _(_) ___| | _____  __| |       ___ ___  _   _ _ __   ___(_) |
 - **Registry + two-stage probe** — PATH scan then a headless usability probe; user-extensible via TOML.
 - **Non-blocking queue/poll (ADR-0002):** `queue` returns a task id immediately; a detached `std::thread` dispatches the CLIs in isolation; `poll` retrieves state → verdict. (Proven: the call returns in <800 ms even when a voter sleeps 2 s.)
 - **Synthesis by risk convergence** — agreement counts, never averaged confidence.
-- Tasks, verdicts, and per-`(cli × work-kind)` **rankings** persist as estate nodes; events emit coarse via [`apps-core`](../apps-core).
+- Tasks, verdicts, and per-`(cli × work-kind)` **rankings** persist as estate nodes; events emit coarse via [`wicked-apps-core`](../wicked-apps-core).
 
 See [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`docs/adr/`](docs/adr/).
 

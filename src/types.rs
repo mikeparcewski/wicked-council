@@ -4,10 +4,10 @@
 //! Types + traits only. **No behavior, no I/O, no subprocess, no SQLite, no bus.**
 //! In the original repo these lived in a locked `council-core` crate; here they fold
 //! into the `wicked-council` lib (the wicked-apps workspace already locks its spine in
-//! `apps-core`). Fields use only `String`/`Vec`/`Option` + small enums so the types
+//! `wicked-apps-core`). Fields use only `String`/`Vec`/`Option` + small enums so the types
 //! carry no premature runtime dependency.
 //!
-//! The three bus events this app produces are mirrored in `apps-core`
+//! The three bus events this app produces are mirrored in `wicked-apps-core`
 //! (`EV_COUNCIL_REQUESTED` / `EV_COUNCIL_VOTED` / `EV_CLI_RANKED`); [`COUNCIL_EVENTS`]
 //! re-states them here so the engine can enumerate its own contract.
 
@@ -15,11 +15,11 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// The three bus events this app **produces**, per the shared catalog
-/// (`apps-core`: `EV_COUNCIL_REQUESTED` / `EV_COUNCIL_VOTED` / `EV_CLI_RANKED`).
+/// (`wicked-apps-core`: `EV_COUNCIL_REQUESTED` / `EV_COUNCIL_VOTED` / `EV_CLI_RANKED`).
 pub const COUNCIL_EVENTS: [&str; 3] = [
-    apps_core::EV_COUNCIL_REQUESTED,
-    apps_core::EV_COUNCIL_VOTED,
-    apps_core::EV_CLI_RANKED,
+    wicked_apps_core::EV_COUNCIL_REQUESTED,
+    wicked_apps_core::EV_COUNCIL_VOTED,
+    wicked_apps_core::EV_CLI_RANKED,
 ];
 
 // ---------------------------------------------------------------------------

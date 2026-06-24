@@ -2,7 +2,7 @@
 //! store**.
 //!
 //! This is the Rust port of the standalone council engine onto the wicked-apps spine
-//! (`apps-core`). The proven logic is preserved:
+//! (`wicked-apps-core`). The proven logic is preserved:
 //!
 //! - the [`AgenticCli`](types::AgenticCli) registry (built-in verified seats ∪ a user
 //!   TOML), with the real CLIs available in this environment (`claude`, `agy`, `pi`);
@@ -15,13 +15,13 @@
 //!
 //! ## What the port changed (storage + bus)
 //! - **Storage → estate Nodes.** The old local-JSON ledger and JSON rank projection are
-//!   replaced by persistence on the shared [`apps_core::SqliteStore`] (see [`store`]): a
+//!   replaced by persistence on the shared [`wicked_apps_core::SqliteStore`] (see [`store`]): a
 //!   task is a `COUNCIL_TASK` node, the verdict is a `COUNCIL_VERDICT` node plus a
 //!   `task → verdict` (`DECIDES`) edge, and each `(cli, work_kind)` ranking is a
 //!   `CLI_RANKING` node. `to_node`/`from_node` round-trip; identity is `Symbol::synthetic`.
 //! - **Bus → emit seam.** The old JSONL sink is replaced by [`bus::EmitSink`], which
 //!   publishes coarse `wicked.council.requested` / `wicked.council.voted` /
-//!   `wicked.cli.ranked` events (counts/ids only) through `apps_core::emit::emit_event`.
+//!   `wicked.cli.ranked` events (counts/ids only) through `wicked_apps_core::emit::emit_event`.
 //!
 //! The worker keeps its shared `Arc<Mutex<..>>` state for live coordination; the durable
 //! task/verdict/ranking records are backed by the estate store.
@@ -87,16 +87,16 @@ mod tests {
     }
 
     #[test]
-    fn council_events_match_apps_core_catalog() {
+    fn council_events_match_wicked_apps_core_catalog() {
         assert_eq!(
             COUNCIL_EVENTS,
             [
-                apps_core::EV_COUNCIL_REQUESTED,
-                apps_core::EV_COUNCIL_VOTED,
-                apps_core::EV_CLI_RANKED
+                wicked_apps_core::EV_COUNCIL_REQUESTED,
+                wicked_apps_core::EV_COUNCIL_VOTED,
+                wicked_apps_core::EV_CLI_RANKED
             ]
         );
         // All three are grammar-valid bus event types.
-        assert!(COUNCIL_EVENTS.iter().all(|e| apps_core::validate_event_type(e)));
+        assert!(COUNCIL_EVENTS.iter().all(|e| wicked_apps_core::validate_event_type(e)));
     }
 }

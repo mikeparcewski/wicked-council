@@ -1,4 +1,4 @@
-//! Persistence on the **shared wicked-estate store** (via `apps-core`).
+//! Persistence on the **shared wicked-estate store** (via `wicked-apps-core`).
 //!
 //! This replaces the original local-JSON ledger + JSON rank projection. Three domain
 //! objects map onto estate [`Node`]s, with `to_node`/`from_node` round-trips:
@@ -11,7 +11,7 @@
 //! - a per-`(cli, work_kind)` ranking tally → `Node(kind = Other(CLI_RANKING))` (this is
 //!   what replaces the JSON rank projection).
 //!
-//! Synthetic identity uses `apps_core::synthetic_symbol(kind, id)` (`Symbol::synthetic`),
+//! Synthetic identity uses `wicked_apps_core::synthetic_symbol(kind, id)` (`Symbol::synthetic`),
 //! so a task `t1`, its verdict, and a ranking never collide.
 //!
 //! ## Worker shared state
@@ -24,7 +24,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use apps_core::{
+use wicked_apps_core::{
     synthetic_symbol, Edge, EdgeKind, GraphRead, GraphWrite, Language, Location, Node, NodeKind,
     Span, SqliteStore, CLI_RANKING, COUNCIL_TASK, COUNCIL_VERDICT, DECIDES, SYMBOL_SCHEME,
 };
@@ -205,7 +205,7 @@ pub fn task_decides_verdict_edge(task_id: &str) -> Edge {
         synthetic_symbol(COUNCIL_TASK, task_id),
         synthetic_symbol(COUNCIL_VERDICT, task_id),
         EdgeKind::Other(DECIDES.to_string()),
-        apps_core::ResolutionTier::Parsed,
+        wicked_apps_core::ResolutionTier::Parsed,
         "wicked-council",
     )
 }
