@@ -1,0 +1,23 @@
+[package]
+name = "wicked-council"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The wicked-council engine + CLI: registry, two-stage probe, isolated dispatch, queue/poll worker, risk-convergence synthesis, and a local ranking projection."
+
+[[bin]]
+name = "wicked-council"
+path = "src/main.rs"
+
+[lib]
+name = "wicked_council"
+path = "src/lib.rs"
+
+[dependencies]
+council-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
